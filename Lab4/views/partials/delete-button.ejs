@@ -1,0 +1,10 @@
+<%# Видалення через POST + method-override. Параметри: action, confirmText, label, disabled, hint %>
+<%# Текст підтвердження йде в data-атрибут, а не в JS-рядок: апостроф в імені (Дем'ян) не зламає скрипт і не стане XSS %>
+<form action="<%= action %>?_method=DELETE" method="POST" class="d-inline"
+      data-confirm="<%= confirmText %>" onsubmit="return confirm(this.dataset.confirm)">
+  <button type="submit" class="btn btn-sm btn-outline-danger"
+          <%= typeof disabled !== 'undefined' && disabled ? 'disabled' : '' %>
+          title="<%= typeof hint !== 'undefined' ? hint : '' %>">
+    <%= typeof label !== 'undefined' ? label : 'Видалити' %>
+  </button>
+</form>

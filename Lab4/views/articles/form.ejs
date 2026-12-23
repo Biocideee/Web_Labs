@@ -1,0 +1,107 @@
+<%- include('../partials/header') %>
+
+<%
+  const isEdit = Boolean(article);
+  const invalid = (name) => (fieldError(errors, name) ? 'is-invalid' : '');
+%>
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/articles">Статті</a></li>
+    <% if (isEdit) { %>
+      <li class="breadcrumb-item"><a href="/articles/<%= article.id %>"><%= article.title %></a></li>
+    <% } %>
+    <li class="breadcrumb-item active"><%= isEdit ? 'Редагування' : 'Нова стаття' %></li>
+  </ol>
+</nav>
+
+<h1 class="h2 mb-3"><%= isEdit ? 'Редагування статті' : 'Нова стаття' %></h1>
+
+<%- include('../partials/errors') %>
+
+<% if (!isEdit && authors.length === 0) { %>
+  <div class="alert alert-warning">
+    Спершу <a href="/authors/new">додайте автора</a> — стаття не може існувати без нього.
+  </div>
+<% } %>
+
+<form action="<%= action %>" method="POST" class="card card-body" novalidate>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label for="author" class="form-label">Автор *</label>
+      <% if (isEdit) { %>
+        <%# Автора статті змінити не можна, тому поле не надсилається %>
+        <input type="text" id="author" class="form-control" readonly
+               value="<%= article.author ? `${article.author.name} (${article.author.login})` : '—' %>">
+      <% } else { %>
+        <select id="author" name="author" class="form-select <%= invalid('author') %>" required>
+          <option value="">— оберіть автора —</option>
+          <% authors.forEach((a) => { %>
+            <option value="<%= a.id %>" <%= values.author === a.id ? 'selected' : '' %>>
+              <%= a.name %> (<%= a.login %>)
+            </option>
+          <% }) %>
+        </select>
+        <div class="invalid-feedback"><%= fieldError(errors, 'author') %></div>
+      <% } %>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label for="topic" class="form-label">Тема *</label>
+      <select id="topic" name="topic" class="form-select <%= invalid('topic') %>" required>
+        <option value="">— оберіть тему —</option>
+        <% TOPICS.forEach((t) => { %>
+          <option value="<%= t %>" <%= values.topic === t ? 'selected' : '' %>><%= t %></option>
+        <% }) %>
+      </select>
+      <div class="invalid-feedback"><%= fieldError(errors, 'topic') %></div>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label for="title" class="form-label">Заголовок *</label>
+    <input type="text" id="title" name="title" class="form-control <%= invalid('title') %>"
+           value="<%= values.title %>" maxlength="200" required>
+    <div class="invalid-feedback"><%= fieldError(errors, 'title') %></div>
+  </div>
+
+  <div class="mb-3">
+    <label for="content" class="form-label">Текст статті *</label>
+    <textarea id="content" name="content" rows="10" class="form-control <%= invalid('content') %>"
+              required><%= values.content %></textarea>
+    <div class="invalid-feedback"><%= fieldError(errors, 'content') %></div>
+    <div class="form-text">Мінімум 20 символів. Переноси рядків зберігаються.</div>
+  </div>
+
+  <fieldset class="mb-3">
+    <legend class="fs-6 fw-semibold">Ілюстрації</legend>
+    <p class="form-text mt-0">
+      Посилання на зображення (http/https). Щоб прибрати ілюстрацію, очистіть обидва поля.
+      Максимум <%= MAX_ILLUSTRATIONS %>. Щоб додати більше рядків, збережіть статтю.
+    </p>
+
+    <% values.illustrations.forEach((ill, i) => { %>
+      <div class="row g-2 mb-2">
+        <div class="col-md-7">
+          <input type="url" name="illustrations[<%= i %>][url]" placeholder="https://…"
+                 class="form-control <%= invalid(`illustrations[${i}].url`) %>"
+                 value="<%= ill.url %>" aria-label="URL ілюстрації <%= i + 1 %>">
+          <div class="invalid-feedback"><%= fieldError(errors, `illustrations[${i}].url`) %></div>
+        </div>
+        <div class="col-md-5">
+          <input type="text" name="illustrations[<%= i %>][caption]" placeholder="Підпис"
+                 class="form-control <%= invalid(`illustrations[${i}].caption`) %>"
+                 value="<%= ill.caption %>" maxlength="200" aria-label="Підпис ілюстрації <%= i + 1 %>">
+          <div class="invalid-feedback"><%= fieldError(errors, `illustrations[${i}].caption`) %></div>
+        </div>
+      </div>
+    <% }) %>
+  </fieldset>
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-primary"><%= isEdit ? 'Зберегти зміни' : 'Опублікувати' %></button>
+    <a href="<%= isEdit ? `/articles/${article.id}` : '/articles' %>" class="btn btn-outline-secondary">Скасувати</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

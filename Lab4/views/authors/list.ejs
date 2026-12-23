@@ -1,0 +1,48 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Автори</h1>
+  <a href="/authors/new" class="btn btn-primary">+ Додати автора</a>
+</div>
+
+<% if (authors.length === 0) { %>
+  <p class="text-muted">Авторів ще немає.</p>
+<% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Ім'я</th>
+          <th>Обліковий запис</th>
+          <th>Адреса</th>
+          <th class="text-center">Статей</th>
+          <th class="text-end">Дії</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% authors.forEach((author) => { %>
+          <tr>
+            <td><a href="/authors/<%= author.id %>"><%= author.name %></a></td>
+            <td>
+              <code><%= author.login %></code>
+              <% if (author.email) { %><div class="small text-muted"><%= author.email %></div><% } %>
+            </td>
+            <td><%= author.address %></td>
+            <td class="text-center"><%= author.articlesCount %></td>
+            <td class="text-end text-nowrap">
+              <a href="/authors/<%= author.id %>/edit" class="btn btn-sm btn-outline-secondary">Редагувати</a>
+              <%- include('../partials/delete-button', {
+                action: `/authors/${author.id}`,
+                confirmText: `Видалити автора «${author.name}»?`,
+                disabled: author.articlesCount > 0,
+                hint: author.articlesCount > 0 ? 'Спершу видаліть статті автора' : '',
+              }) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

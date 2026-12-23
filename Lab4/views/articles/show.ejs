@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/articles">Статті</a></li>
+    <li class="breadcrumb-item active"><%= article.title %></li>
+  </ol>
+</nav>
+
+<article>
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+    <h1 class="h2 mb-0"><%= article.title %></h1>
+    <div class="text-nowrap">
+      <a href="/articles/<%= article.id %>/edit" class="btn btn-sm btn-outline-secondary">Редагувати</a>
+      <%- include('../partials/delete-button', {
+        action: `/articles/${article.id}`,
+        confirmText: `Видалити статтю «${article.title}»?`,
+      }) %>
+    </div>
+  </div>
+
+  <p class="text-muted">
+    <span class="badge text-bg-secondary"><%= article.topic %></span>
+    ·
+    <% if (article.author) { %>
+      <a href="/authors/<%= article.author.id %>"><%= article.author.name %></a>
+      (<code><%= article.author.login %></code>)
+    <% } else { %>
+      Автора видалено
+    <% } %>
+    · <%= formatDate(article.createdAt) %>
+    <% if (article.updatedAt - article.createdAt > 1000) { %>
+      · оновлено <%= formatDate(article.updatedAt) %>
+    <% } %>
+  </p>
+
+  <div class="article-content fs-5 mb-4"><%= article.content %></div>
+
+  <% if (article.illustrations.length) { %>
+    <h2 class="h5">Ілюстрації</h2>
+    <div class="row g-3">
+      <% article.illustrations.forEach((ill) => { %>
+        <div class="col-sm-6 col-lg-4">
+          <figure class="figure w-100">
+            <a href="<%= ill.url %>" target="_blank" rel="noopener noreferrer">
+              <img src="<%= ill.url %>" alt="<%= ill.caption || article.title %>"
+                   class="figure-img img-fluid rounded illustration" loading="lazy">
+            </a>
+            <% if (ill.caption) { %>
+              <figcaption class="figure-caption"><%= ill.caption %></figcaption>
+            <% } %>
+          </figure>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</article>
+
+<%- include('../partials/footer') %>

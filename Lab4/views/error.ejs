@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+
+<div class="text-center py-5">
+  <h1 class="display-1 fw-bold"><%= status %></h1>
+  <p class="lead"><%= message %></p>
+
+  <div class="d-inline-block text-start">
+    <%- include('partials/errors') %>
+  </div>
+
+  <div>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary">Назад</a>
+    <a href="/" class="btn btn-primary">На головну</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

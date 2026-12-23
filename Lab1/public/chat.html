@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Кімната чату</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+            background: #fff;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #17a2b8;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .info-box {
+            background: #cce5ff;
+            color: #004085;
+            padding: 10px;
+        }
+
+        .users-list-container {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .users-list-container h3 {
+            margin: 0;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: normal;
+        }
+
+        #users {
+            background: #fff;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        #users li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .msg {
+            padding: 15px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        .msg-admin {
+            background: #17a2b8;
+        }
+
+        .msg-user {
+            background: #28a745;
+        }
+
+        .msg-system {
+            background: #ffc107;
+            color: black;
+        }
+
+        .msg strong {
+            font-size: 0.9em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-container {
+            padding: 15px;
+            background: #f9f9f9;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        #m {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 30px;
+            background: #ffc107;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="info-box">
+            <strong>Room: </strong><span id="room-name"></span><br>
+            <strong>Username: </strong><span id="user-name"></span>
+        </div>
+
+        <div class="users-list-container">
+            <h3>Users in the chatroom</h3>
+            <ul id="users"></ul>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <form class="form-container" id="chat-form">
+            <input id="m" autocomplete="off" placeholder="Message" required />
+            <button>Send</button>
+        </form>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://code.jquery.com/jquery-1.11.1.js"></script>
+    <script>
+        $(function () {
+            // 1. Отримуємо дані з URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const username = urlParams.get('username');
+            const room = urlParams.get('room');
+
+            // Якщо хтось зайшов на сторінку без логіну - викидаємо назад
+            if (!username || !room) {
+                window.location = '/';
+            }
+
+            $('#room-name').text(room);
+            $('#user-name').text(username);
+
+            const socket = io();
+
+            // 2. Сигналізуємо серверу про приєднання
+            socket.emit('joinRoom', { username, room });
+
+            // 3. Оновлення списку користувачів у кімнаті
+            socket.on('roomUsers', ({ room, users }) => {
+                $('#users').empty();
+                users.forEach(user => {
+                    $('#users').append($('<li>').text(user.username));
+                });
+            });
+
+            // 4. Отримання повідомлень
+            socket.on('message', (message) => {
+                let bgColor = message.color || '#6c757d';
+                let userHTML = '';
+
+                if (message.user) {
+                    userHTML = `<strong>${message.user} <span style="font-size: 0.8em; font-weight: normal; margin-left: 10px;">${message.time}</span></strong><br>`;
+                } else {
+                    userHTML = `<span style="font-size: 0.8em; margin-left: 10px;"></span>`;
+                }
+
+                const msgHTML = `
+                    <div class="msg" style="background-color: ${bgColor}; color: white; margin-bottom: 10px; padding: 10px; border-radius: 4px;">
+                        ${userHTML}
+                        ${message.text}
+                    </div>
+                    `;
+                $('#chat-messages').append(msgHTML);
+
+                // Автоскрол
+                const chatWindow = document.getElementById('chat-messages');
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            });
+
+            // 5. Відправка повідомлення
+            $('#chat-form').submit(function (e) {
+                e.preventDefault();
+                const msg = $('#m').val();
+                socket.emit('chat message', msg);
+                $('#m').val('');
+                $('#m').focus();
+            });
+        });
+    </script>
+</body>
+
+</html>

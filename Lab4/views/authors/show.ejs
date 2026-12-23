@@ -1,0 +1,62 @@
+<%- include('../partials/header') %>
+
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/authors">Автори</a></li>
+    <li class="breadcrumb-item active"><%= author.name %></li>
+  </ol>
+</nav>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <h1 class="h2 card-title mb-0"><%= author.name %></h1>
+      <div>
+        <a href="/authors/<%= author.id %>/edit" class="btn btn-sm btn-outline-secondary">Редагувати</a>
+        <%- include('../partials/delete-button', {
+          action: `/authors/${author.id}`,
+          confirmText: `Видалити автора «${author.name}»?`,
+          disabled: author.articles.length > 0,
+          hint: author.articles.length > 0 ? 'Спершу видаліть статті автора' : '',
+        }) %>
+      </div>
+    </div>
+
+    <dl class="row mt-3 mb-0">
+      <dt class="col-sm-3">Обліковий запис</dt>
+      <dd class="col-sm-9"><code><%= author.login %></code></dd>
+
+      <dt class="col-sm-3">Email</dt>
+      <dd class="col-sm-9"><%= author.email || '—' %></dd>
+
+      <dt class="col-sm-3">Адреса</dt>
+      <dd class="col-sm-9"><%= author.address %></dd>
+
+      <dt class="col-sm-3">Зареєстрований</dt>
+      <dd class="col-sm-9"><%= formatDate(author.createdAt) %></dd>
+    </dl>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h4 mb-0">Статті (<%= author.articles.length %>)</h2>
+  <a href="/articles/new?author=<%= author.id %>" class="btn btn-sm btn-primary">+ Нова стаття</a>
+</div>
+
+<% if (author.articles.length === 0) { %>
+  <p class="text-muted">У цього автора ще немає статей.</p>
+<% } else { %>
+  <div class="list-group">
+    <% author.articles.forEach((article) => { %>
+      <a href="/articles/<%= article.id %>" class="list-group-item list-group-item-action d-flex justify-content-between gap-2">
+        <span><%= article.title %></span>
+        <span class="text-nowrap">
+          <span class="badge text-bg-secondary"><%= article.topic %></span>
+          <small class="text-muted ms-2"><%= formatDate(article.createdAt) %></small>
+        </span>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>
